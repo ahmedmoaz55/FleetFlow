@@ -131,12 +131,29 @@ router.get('/my', protect, async (req, res) => {
        FROM bookings b
        JOIN vehicles v ON b.vehicle_id = v.id
        WHERE b.user_id = $1
+         AND b.history_hidden_at IS NULL
        ORDER BY b.created_at DESC`,
       [req.user.id]
     );
     res.json(result.rows);
   } catch (err) {
     res.status(500).json({ message: 'Failed to load bookings', error: err.message });
+  }
+});
+
+router.post('/my/clear-closed', protect, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `UPDATE bookings
+       SET history_hidden_at = CURRENT_TIMESTAMP
+       WHERE user_id = $1
+         AND status IN ('cancelled', 'completed')
+         AND history_hidden_at IS NULL`,
+      [req.user.id]
+    );
+    res.json({ clearedCount: result.rowCount });
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to clear closed bookings from history', error: err.message });
   }
 });
 

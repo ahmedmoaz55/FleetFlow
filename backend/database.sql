@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS bookings (
     status VARCHAR(20) NOT NULL DEFAULT 'pending'
         CHECK (status IN ('pending', 'approved', 'cancelled', 'completed')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    history_hidden_at TIMESTAMPTZ,
     CHECK (end_date >= start_date)
 );
 

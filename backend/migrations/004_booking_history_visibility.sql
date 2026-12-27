@@ -1,0 +1,6 @@
+BEGIN;
+
+ALTER TABLE bookings
+    ADD COLUMN IF NOT EXISTS history_hidden_at TIMESTAMPTZ;
+
+COMMIT;

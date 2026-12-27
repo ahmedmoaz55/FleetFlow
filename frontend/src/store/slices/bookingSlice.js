@@ -25,6 +25,18 @@ export const fetchMyBookings = createAsyncThunk(
   }
 );
 
+export const clearMyBookingHistory = createAsyncThunk(
+  'bookings/clearMyHistory',
+  async (_, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.post('/bookings/my/clear-closed');
+      return data.clearedCount;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to clear closed bookings');
+    }
+  }
+);
+
 export const fetchAllBookings = createAsyncThunk(
   'bookings/fetchAll',
   async (_, { rejectWithValue }) => {
@@ -88,6 +100,11 @@ const bookingSlice = createSlice({
       .addCase(fetchMyBookings.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+      })
+      .addCase(clearMyBookingHistory.fulfilled, (state) => {
+        state.myBookings = state.myBookings.filter(
+          (booking) => booking.status !== 'cancelled' && booking.status !== 'completed'
+        );
       })
       .addCase(fetchAllBookings.fulfilled, (state, action) => {
         state.adminError = null;

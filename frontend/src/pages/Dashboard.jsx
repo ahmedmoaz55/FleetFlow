@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { CalendarDays, CarFront, CircleCheck, Clock3 } from 'lucide-react';
+import { Archive, CalendarDays, CarFront, CircleCheck, Clock3 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { vehicleImageSrc } from '../api/vehicleImage';
-import { fetchMyBookings, updateBookingStatus } from '../store/slices/bookingSlice';
+import { clearMyBookingHistory, fetchMyBookings, updateBookingStatus } from '../store/slices/bookingSlice';
 
 function dateLabel(value) {
   const date = String(value ?? '').slice(0, 10);
@@ -35,6 +35,27 @@ export default function Dashboard() {
     }
   };
 
+  const closedBookingCount = myBookings.filter(
+    (booking) => booking.status === 'cancelled' || booking.status === 'completed'
+  ).length;
+
+  const handleClearHistory = async () => {
+    if (!window.confirm('Clear cancelled and completed bookings from your history? Admins will still be able to see these records.')) {
+      return;
+    }
+
+    try {
+      const clearedCount = await dispatch(clearMyBookingHistory()).unwrap();
+      toast.success(
+        clearedCount
+          ? `${clearedCount} closed ${clearedCount === 1 ? 'booking' : 'bookings'} cleared from your history.`
+          : 'There were no closed bookings to clear.'
+      );
+    } catch (message) {
+      toast.error(message || 'Could not clear closed bookings.');
+    }
+  };
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 border-b border-slate-800 pb-6 sm:flex-row sm:items-end">
@@ -42,9 +63,21 @@ export default function Dashboard() {
           <h1 className="text-3xl font-bold tracking-tight text-white">My bookings</h1>
           <p className="mt-2 text-sm text-slate-400">Bookings for {user.name} · {user.email}</p>
         </div>
-        <Link to="/fleet" className="w-fit rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">
-          Find a vehicle
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          {closedBookingCount > 0 && (
+            <button
+              type="button"
+              onClick={handleClearHistory}
+              className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
+            >
+              <Archive className="h-4 w-4" aria-hidden="true" />
+              Clear closed history
+            </button>
+          )}
+          <Link to="/fleet" className="w-fit rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">
+            Find a vehicle
+          </Link>
+        </div>
       </div>
 
       {error && <div role="alert" className="mt-6 rounded-lg border border-red-400/40 bg-red-950/40 p-4 text-sm text-red-200">{error}</div>}
