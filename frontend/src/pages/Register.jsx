@@ -1,7 +1,7 @@
-﻿import React, { useState } from 'react';
+﻿import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { registerUser } from '../store/slices/authSlice';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 export default function Register() {
@@ -10,13 +10,14 @@ export default function Register() {
   const [password, setPassword] = useState('');
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       await dispatch(registerUser({ name, email, password })).unwrap();
       toast.success('Account created successfully!');
-      navigate('/fleet');
+      navigate(location.state?.from || '/fleet', { replace: true });
     } catch (err) {
       toast.error(err || 'Registration failed');
     }

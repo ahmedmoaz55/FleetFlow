@@ -1,33 +1,88 @@
-﻿import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import axios from 'axios';
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import axiosInstance from '../../api/axiosInstance';
 
-// Async thunk to fetch vehicles with category, search, sorting, and pagination parameters
 export const fetchVehicles = createAsyncThunk(
   'vehicles/fetchVehicles',
-  async ({ category = 'All', search = '', sortBy = 'id', order = 'ASC', page = 1 } = {}, { rejectWithValue }) => {
+  async ({ category = 'All', search = '', sortBy = 'id', order = 'ASC', page = 1, limit = 100 } = {}, { rejectWithValue }) => {
     try {
-      const response = await axios.get('http://localhost:5001/api/vehicles', {
-        params: { category, search, sortBy, order, page, limit: 6 }
+      const { data } = await axiosInstance.get('/vehicles', {
+        params: { category, search, sortBy, order, page, limit },
       });
-      return response.data; // Returns { vehicles, total, currentPage, totalPages }
+      return data;
     } catch (err) {
       return rejectWithValue(err.response?.data?.error || 'Failed to fetch vehicles');
     }
   }
 );
 
-// Async thunk to create a new vehicle (used in AdminDashboard)
+export const fetchAdminVehicles = createAsyncThunk(
+  'vehicles/fetchAdminVehicles',
+  async (_, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.get('/vehicles/admin');
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to load fleet inventory');
+    }
+  }
+);
+
 export const createVehicle = createAsyncThunk(
   'vehicles/createVehicle',
   async (vehicleData, { rejectWithValue }) => {
     try {
-      const token = localStorage.getItem('token');
-      const response = await axios.post('http://localhost:5001/api/vehicles', vehicleData, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      return response.data;
+      const { data } = await axiosInstance.post('/vehicles', vehicleData);
+      return data;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.error || 'Failed to create vehicle');
+      return rejectWithValue(err.response?.data?.message || 'Failed to add vehicle');
+    }
+  }
+);
+
+export const uploadVehicleImage = createAsyncThunk(
+  'vehicles/uploadVehicleImage',
+  async ({ id, image }, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.put(`/vehicles/${id}/image`, image);
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to update vehicle photo');
+    }
+  }
+);
+
+export const updateVehicle = createAsyncThunk(
+  'vehicles/updateVehicle',
+  async ({ id, ...updates }, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.patch(`/vehicles/${id}`, updates);
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to update vehicle');
+    }
+  }
+);
+
+export const deleteVehicle = createAsyncThunk(
+  'vehicles/deleteVehicle',
+  async (id, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.delete(`/vehicles/${id}`);
+      return data.vehicle;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to remove vehicle');
+    }
+  }
+);
+
+export const restoreVehicle = createAsyncThunk(
+  'vehicles/restoreVehicle',
+  async (id, { rejectWithValue }) => {
+    try {
+      const { data } = await axiosInstance.patch(`/vehicles/${id}/restore`);
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || 'Failed to restore vehicle');
     }
   }
 );
@@ -36,11 +91,14 @@ const vehicleSlice = createSlice({
   name: 'vehicles',
   initialState: {
     items: [],
+    adminItems: [],
     total: 0,
     currentPage: 1,
     totalPages: 1,
     loading: false,
     error: null,
+    adminLoading: false,
+    adminError: null,
   },
   reducers: {},
   extraReducers: (builder) => {
@@ -60,7 +118,49 @@ const vehicleSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
+      .addCase(fetchAdminVehicles.fulfilled, (state, action) => {
+        state.adminLoading = false;
+        state.adminError = null;
+        state.adminItems = action.payload;
+      })
+      .addCase(fetchAdminVehicles.pending, (state) => {
+        state.adminLoading = true;
+        state.adminError = null;
+      })
+      .addCase(fetchAdminVehicles.rejected, (state, action) => {
+        state.adminLoading = false;
+        state.adminError = action.payload;
+      })
       .addCase(createVehicle.fulfilled, (state, action) => {
+        state.adminItems.unshift(action.payload);
+        if (action.payload.is_active) state.items.unshift(action.payload);
+      })
+      .addCase(uploadVehicleImage.fulfilled, (state, action) => {
+        state.adminItems = state.adminItems.map((vehicle) =>
+          vehicle.id === action.payload.id ? action.payload : vehicle
+        );
+        state.items = state.items.map((vehicle) =>
+          vehicle.id === action.payload.id ? action.payload : vehicle
+        );
+      })
+      .addCase(updateVehicle.fulfilled, (state, action) => {
+        state.adminItems = state.adminItems.map((vehicle) =>
+          vehicle.id === action.payload.id ? action.payload : vehicle
+        );
+        state.items = state.items.map((vehicle) =>
+          vehicle.id === action.payload.id ? action.payload : vehicle
+        );
+      })
+      .addCase(deleteVehicle.fulfilled, (state, action) => {
+        state.adminItems = state.adminItems.map((vehicle) =>
+          vehicle.id === action.payload.id ? action.payload : vehicle
+        );
+        state.items = state.items.filter((vehicle) => vehicle.id !== action.payload.id);
+      })
+      .addCase(restoreVehicle.fulfilled, (state, action) => {
+        state.adminItems = state.adminItems.map((vehicle) =>
+          vehicle.id === action.payload.id ? action.payload : vehicle
+        );
         state.items.unshift(action.payload);
       });
   },

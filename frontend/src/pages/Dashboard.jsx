@@ -1,221 +1,109 @@
-﻿import React, { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, BarChart3, Users, Car, ArrowRight, PlusCircle, Layers, Calendar, CheckCircle, Trash2, SlidersHorizontal } from 'lucide-react';
+import { useDispatch, useSelector } from 'react-redux';
+import { CalendarDays, CarFront, CircleCheck, Clock3 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { vehicleImageSrc } from '../api/vehicleImage';
+import { fetchMyBookings, updateBookingStatus } from '../store/slices/bookingSlice';
+
+function dateLabel(value) {
+  const date = String(value ?? '').slice(0, 10);
+  return date || '—';
+}
+
+function statusClass(status) {
+  if (status === 'approved' || status === 'completed') return 'bg-emerald-950 text-emerald-200';
+  if (status === 'cancelled') return 'bg-slate-800 text-slate-300';
+  return 'bg-amber-950 text-amber-200';
+}
 
 export default function Dashboard() {
-  const [activeBookings, setActiveBookings] = useState([]);
+  const dispatch = useDispatch();
+  const { user } = useSelector((state) => state.auth);
+  const { myBookings, loading, error } = useSelector((state) => state.bookings);
 
   useEffect(() => {
-    const rawBookings = localStorage.getItem('fleet_bookings');
-    if (rawBookings === null) {
-      const initialBookings = [
-        { id: 1, make: 'Tesla', model: 'Model 3 Performance', startDate: '2026-12-04', endDate: '2026-12-07', days: 3, dailyRate: 110, grandTotal: 330, status: 'Confirmed' },
-        { id: 2, make: 'Porsche', model: 'Taycan 4S', startDate: '2026-12-10', endDate: '2026-12-15', days: 5, dailyRate: 195, grandTotal: 975, status: 'Active' }
-      ];
-      localStorage.setItem('fleet_bookings', JSON.stringify(initialBookings));
-      setActiveBookings(initialBookings);
-    } else {
-      setActiveBookings(JSON.parse(rawBookings));
+    dispatch(fetchMyBookings());
+  }, [dispatch]);
+
+  const handleCancel = async (booking) => {
+    try {
+      await dispatch(updateBookingStatus({ id: booking.id, status: 'cancelled' })).unwrap();
+      toast.success('Booking cancelled.');
+    } catch (message) {
+      toast.error(message || 'Could not cancel this booking.');
     }
-  }, []);
-
-  const handleCancelBooking = (id, vehicleName) => {
-    const updated = activeBookings.filter((b) => b.id !== id);
-    setActiveBookings(updated);
-    localStorage.setItem('fleet_bookings', JSON.stringify(updated));
-
-    toast.success(`Booking successfully cancelled for ${vehicleName}`, {
-      style: { background: '#0f172a', color: '#fff', border: '1px solid #334155' },
-      icon: '🗑️',
-    });
   };
 
-  // Registered users dynamically calculated as base users (10) plus active bookings count
-  const dynamicRegisteredUsers = 10 + activeBookings.length;
-
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="flex flex-col justify-between gap-4 border-b border-slate-800 pb-6 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight flex items-center gap-3">
-            <ShieldCheck className="w-8 h-8 text-blue-500" />
-            Fleet Admin Dashboard
-          </h1>
-          <p className="text-slate-400 mt-1">Overview of your fleet performance, client reservations, and registered user metrics.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-white">My bookings</h1>
+          <p className="mt-2 text-sm text-slate-400">Bookings for {user.name} · {user.email}</p>
         </div>
-        <div className="flex gap-3">
-          <Link
-            to="/fleet"
-            className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2.5 rounded-xl text-sm font-medium transition-all shadow-lg shadow-blue-600/20 flex items-center gap-2 cursor-pointer"
-          >
-            <Car className="w-4 h-4" />
-            Browse Fleet Catalog
+        <Link to="/fleet" className="w-fit rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">
+          Find a vehicle
+        </Link>
+      </div>
+
+      {error && <div role="alert" className="mt-6 rounded-lg border border-red-400/40 bg-red-950/40 p-4 text-sm text-red-200">{error}</div>}
+
+      {loading ? (
+        <div className="mt-7 space-y-3" aria-label="Loading bookings">
+          {[0, 1].map((item) => <div key={item} className="h-32 animate-pulse rounded-xl border border-slate-800 bg-slate-900" />)}
+        </div>
+      ) : myBookings.length ? (
+        <div className="mt-7 space-y-3">
+          {myBookings.map((booking) => (
+            <article key={booking.id} className="flex flex-col gap-5 rounded-xl border border-slate-800 bg-slate-900 p-5 sm:flex-row sm:items-center">
+              {vehicleImageSrc(booking) ? (
+                <img src={vehicleImageSrc(booking)} alt="" className="h-20 w-full rounded-lg object-cover sm:w-28" />
+              ) : (
+                <div className="flex h-20 w-full items-center justify-center rounded-lg bg-slate-950 text-slate-500 sm:w-28">
+                  <CarFront className="h-7 w-7" />
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-semibold text-white">{booking.make} {booking.model}</h2>
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${statusClass(booking.status)}`}>
+                    {booking.status}
+                  </span>
+                </div>
+                <p className="mt-2 flex items-center gap-2 text-sm text-slate-400">
+                  <CalendarDays className="h-4 w-4" />
+                  {dateLabel(booking.start_date)} – {dateLabel(booking.end_date)}
+                  <span>·</span>
+                  {booking.quantity} {booking.quantity === 1 ? 'vehicle' : 'vehicles'}
+                </p>
+                <p className="mt-1 text-sm text-slate-300">
+                  ${Number(booking.total_cost).toFixed(2)} total
+                  {booking.daily_rate && <span className="text-slate-400"> · ${Number(booking.daily_rate).toFixed(2)} / day</span>}
+                </p>
+              </div>
+              {booking.status === 'pending' && (
+                <button
+                  type="button"
+                  onClick={() => handleCancel(booking)}
+                  className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-red-400/60 hover:text-red-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
+                >
+                  Cancel request
+                </button>
+              )}
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-8 rounded-xl border border-slate-800 bg-slate-900 px-6 py-16 text-center">
+          <Clock3 className="mx-auto h-8 w-8 text-slate-400" />
+          <h2 className="mt-4 text-lg font-semibold text-white">No bookings yet</h2>
+          <p className="mt-1 text-sm text-slate-400">Place a booking from the fleet and it will appear here.</p>
+          <Link to="/fleet" className="mt-5 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">
+            <CircleCheck className="h-4 w-4" /> Browse the fleet
           </Link>
         </div>
-      </div>
-
-      {/* Metrics Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl hover:border-blue-500/30 transition-all">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-slate-400">Total Fleet Vehicles</p>
-              <h3 className="text-3xl font-bold text-white mt-1">6</h3>
-            </div>
-            <div className="bg-blue-600/10 p-3 rounded-lg border border-blue-500/20 text-blue-400">
-              <Car className="w-6 h-6" />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl hover:border-emerald-500/30 transition-all">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-slate-400">Active Bookings</p>
-              <h3 className="text-3xl font-bold text-white mt-1">{activeBookings.length}</h3>
-            </div>
-            <div className="bg-emerald-500/10 p-3 rounded-lg border border-emerald-500/20 text-emerald-400">
-              <BarChart3 className="w-6 h-6" />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl hover:border-purple-500/30 transition-all">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-slate-400">Registered Users</p>
-              <h3 className="text-3xl font-bold text-white mt-1">{dynamicRegisteredUsers}</h3>
-            </div>
-            <div className="bg-purple-500/10 p-3 rounded-lg border border-purple-500/20 text-purple-400">
-              <Users className="w-6 h-6" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Booked Vehicles Table Section */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl mb-8">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Calendar className="w-5 h-5 text-blue-400" />
-            Booked Vehicles & Reservations
-          </h2>
-          <span className="text-xs bg-emerald-500/10 text-emerald-400 font-semibold px-3 py-1 rounded-full border border-emerald-500/20">
-            {activeBookings.length} Active Bookings
-          </span>
-        </div>
-
-        {activeBookings.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-800 text-slate-400 text-xs font-semibold uppercase tracking-wider">
-                  <th className="py-3 px-4">Vehicle Model</th>
-                  <th className="py-3 px-4">Rental Duration</th>
-                  <th className="py-3 px-4">Daily Rate</th>
-                  <th className="py-3 px-4">Grand Total</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800 text-sm">
-                {activeBookings.map((booking) => (
-                  <tr key={booking.id} className="hover:bg-slate-800/40 transition-colors">
-                    <td className="py-4 px-4 font-semibold text-white">
-                      {booking.make} {booking.model}
-                    </td>
-                    <td className="py-4 px-4 text-slate-300">
-                      {booking.startDate} <span className="text-slate-500 mx-1">→</span> {booking.endDate} 
-                      <span className="block text-xs text-slate-500">({booking.days} days)</span>
-                    </td>
-                    <td className="py-4 px-4 text-slate-300">
-                      ${booking.dailyRate}.00 / day
-                    </td>
-                    <td className="py-4 px-4 text-emerald-400 font-bold">
-                      ${booking.grandTotal}.00
-                    </td>
-                    <td className="py-4 px-4">
-                      <span className="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-medium rounded-full border border-emerald-500/20 inline-flex items-center gap-1">
-                        <CheckCircle className="w-3 h-3" /> {booking.status}
-                      </span>
-                    </td>
-                    <td className="py-4 px-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleCancelBooking(booking.id, `${booking.make} ${booking.model}`)}
-                        className="bg-red-500/10 hover:bg-red-500/20 text-red-400 px-3 py-1.5 rounded-lg text-xs font-medium border border-red-500/20 transition-all cursor-pointer inline-flex items-center gap-1"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" /> Cancel
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="text-center py-12 bg-slate-950/40 rounded-xl border border-slate-800/60">
-            <p className="text-slate-400 font-medium text-lg">No active vehicle bookings found.</p>
-            <p className="text-slate-500 text-sm mt-1">Book a vehicle from the catalog to view reservations here.</p>
-            <Link
-              to="/fleet"
-              className="mt-4 inline-block bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded-xl text-sm font-medium transition-all"
-            >
-              Browse Fleet Catalog
-            </Link>
-          </div>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
-          <div>
-            <h3 className="text-lg font-bold text-white mb-2 flex items-center gap-2">
-              <Layers className="w-5 h-5 text-blue-400" />
-              Fleet Catalog
-            </h3>
-            <p className="text-slate-400 text-sm mb-6">Explore available vehicle models, inspect daily pricing, and reserve new cars.</p>
-          </div>
-          <Link
-            to="/fleet"
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-sm font-medium transition-all shadow-md shadow-blue-600/20 cursor-pointer w-fit"
-          >
-            Open Catalog <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
-          <div>
-            <h3 className="text-lg font-bold text-white mb-2 flex items-center gap-2">
-              <PlusCircle className="w-5 h-5 text-emerald-400" />
-              Add Vehicle
-            </h3>
-            <p className="text-slate-400 text-sm mb-6">Register a new vehicle into the PostgreSQL fleet database with custom rates and images.</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => toast.success('Vehicle registration form opening...', { style: { background: '#0f172a', color: '#fff' } })}
-            className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-sm font-medium transition-all shadow-md shadow-emerald-600/20 cursor-pointer w-fit"
-          >
-            Add New Vehicle <PlusCircle className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
-          <div>
-            <h3 className="text-lg font-bold text-white mb-2 flex items-center gap-2">
-              <SlidersHorizontal className="w-5 h-5 text-purple-400" />
-              System Diagnostics
-            </h3>
-            <p className="text-slate-400 text-sm mb-6">PostgreSQL and Express API connected on port 5001. All routes operating normally.</p>
-          </div>
-          <div className="text-xs text-emerald-400 font-medium bg-emerald-500/10 border border-emerald-500/20 px-3 py-2 rounded-lg inline-flex items-center gap-2 w-fit">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            System Online
-          </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

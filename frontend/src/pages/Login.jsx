@@ -1,22 +1,22 @@
-﻿import React, { useState } from 'react';
+﻿import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { loginUser } from '../store/slices/authSlice';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { LogIn } from 'lucide-react';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       await dispatch(loginUser({ email, password })).unwrap();
       toast.success('Logged in successfully!');
-      navigate('/fleet');
+      navigate(location.state?.from || '/fleet', { replace: true });
     } catch (err) {
       toast.error(err || 'Login failed');
     }

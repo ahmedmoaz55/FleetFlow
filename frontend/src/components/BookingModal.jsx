@@ -1,9 +1,10 @@
 ﻿
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { createBooking } from '../store/slices/bookingSlice';
 import toast from 'react-hot-toast';
-import { X, Calendar, DollarSign, ShieldCheck, Zap } from 'lucide-react';
+import { X, CarFront, ShieldCheck } from 'lucide-react';
+import { vehicleImageSrc } from '../api/vehicleImage';
 
 export default function BookingModal({ vehicle, onClose }) {
   const [startDate, setStartDate] = useState('');
@@ -40,7 +41,13 @@ export default function BookingModal({ vehicle, onClose }) {
         </div>
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           <div className="flex items-center gap-4 bg-slate-950 p-3.5 rounded-xl border border-slate-800">
-            <img src={vehicle.image_url} alt={vehicle.model} className="w-24 h-16 object-cover rounded-lg" />
+            {vehicleImageSrc(vehicle) ? (
+              <img src={vehicleImageSrc(vehicle)} alt={vehicle.model} className="w-24 h-16 object-cover rounded-lg" />
+            ) : (
+              <div className="flex h-16 w-24 items-center justify-center rounded-lg bg-slate-900 text-slate-500">
+                <CarFront className="h-6 w-6" aria-hidden="true" />
+              </div>
+            )}
             <div>
               <span className="bg-indigo-500/10 text-indigo-400 text-xs px-2.5 py-0.5 rounded-full font-semibold">{vehicle.category}</span>
               <p className="text-xl font-extrabold text-white mt-1">${vehicle.daily_rate} <span className="text-xs text-slate-400 font-normal">/ day</span></p>

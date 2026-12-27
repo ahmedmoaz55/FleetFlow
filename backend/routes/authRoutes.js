@@ -14,13 +14,15 @@ const generateToken = (user) => {
 };
 
 router.post('/register', async (req, res) => {
-  const { name, email, password, role = 'customer', license_number } = req.body;
+  const { name, email, password, license_number } = req.body;
   try {
-    if (!name || !email || !password) {
+    if (typeof name !== 'string' || !name.trim() || typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
       return res.status(400).json({ message: 'Name, email, and password are required' });
     }
 
-    const userExists = await pool.query('SELECT id FROM users WHERE email = $1', [email]);
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedName = name.trim();
+    const userExists = await pool.query('SELECT id FROM users WHERE lower(email) = $1', [normalizedEmail]);
     if (userExists.rows.length > 0) {
       return res.status(400).json({ message: 'Email is already registered' });
     }
@@ -30,8 +32,8 @@ router.post('/register', async (req, res) => {
 
     const newUser = await pool.query(
       `INSERT INTO users (name, email, password_hash, role, license_number)
-       VALUES ($1, $2, $3, $4, $5) RETURNING id, name, email, role, license_number`,
-      [name, email, password_hash, role, license_number || null]
+       VALUES ($1, $2, $3, 'customer', $4) RETURNING id, name, email, role, license_number`,
+      [normalizedName, normalizedEmail, password_hash, license_number || null]
     );
 
     const user = newUser.rows[0];
@@ -44,7 +46,11 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
   const { email, password } = req.body;
   try {
-    const result = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
+    if (typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({ message: 'Email and password are required' });
+    }
+
+    const result = await pool.query('SELECT * FROM users WHERE lower(email) = $1', [email.trim().toLowerCase()]);
     if (result.rows.length === 0) {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
