@@ -68,10 +68,10 @@ export default function Cart() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-      <Link to="/fleet" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-slate-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400">
+      <Link to="/fleet" className="mb-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400">
         <ArrowLeft className="h-4 w-4" /> Back to fleet
       </Link>
-      <h1 className="text-3xl font-bold tracking-tight text-white">Your rental cart</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Your rental cart</h1>
       <p className="mt-2 text-sm text-slate-400">Choose one date range for the vehicles in this booking.</p>
 
       {!items.length ? (
@@ -79,7 +79,7 @@ export default function Cart() {
           <ShoppingCart className="mx-auto h-8 w-8 text-slate-400" />
           <h2 className="mt-4 text-lg font-semibold text-white">Your cart is empty</h2>
           <p className="mt-1 text-sm text-slate-400">Add a vehicle from the fleet to start a booking.</p>
-          <Link to="/fleet" className="mt-5 inline-flex rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">
+          <Link to="/fleet" className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">
             Browse vehicles
           </Link>
         </div>
@@ -87,15 +87,15 @@ export default function Cart() {
         <form onSubmit={handleCheckout} className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           <section aria-label="Cart items" className="space-y-3">
             {items.map((item) => (
-              <article key={item.id} className="flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-900 p-4 sm:flex-row sm:items-center">
+              <article key={item.id} className="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 p-3 sm:flex sm:gap-4 sm:p-4">
                 {item.image_src ? (
                   <img
                     src={item.image_src}
                     alt={`${item.make} ${item.model}`}
-                    className="h-28 w-full rounded-lg object-cover sm:h-20 sm:w-32"
+                    className="h-20 w-20 rounded-lg object-cover sm:w-32"
                   />
                 ) : (
-                  <div className="flex h-28 w-full items-center justify-center rounded-lg bg-slate-950 text-slate-500 sm:h-20 sm:w-32">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-slate-950 text-slate-500 sm:w-32">
                     <CarFront className="h-8 w-8" aria-hidden="true" />
                   </div>
                 )}
@@ -104,13 +104,13 @@ export default function Cart() {
                   <p className="mt-1 text-sm text-slate-400">{item.year} · ${Number(item.daily_rate).toFixed(2)} / day</p>
                   <p className="mt-1 text-xs text-slate-500">{item.stock} available in fleet</p>
                 </div>
-                <div className="flex items-center justify-between gap-4 sm:justify-end">
+                <div className="col-span-2 flex items-center justify-between gap-4 sm:col-span-1 sm:justify-end">
                   <div className="flex items-center rounded-lg border border-slate-700">
                     <button
                       type="button"
                       aria-label={`Remove one ${item.make} ${item.model}`}
                       onClick={() => dispatch(setCartQuantity({ id: item.id, quantity: item.quantity - 1 }))}
-                      className="rounded-l-lg p-2 text-slate-300 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-l-lg text-slate-300 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
@@ -120,7 +120,7 @@ export default function Cart() {
                       aria-label={`Add one ${item.make} ${item.model}`}
                       disabled={item.quantity >= item.stock}
                       onClick={() => dispatch(setCartQuantity({ id: item.id, quantity: item.quantity + 1 }))}
-                      className="rounded-r-lg p-2 text-slate-300 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 disabled:cursor-not-allowed disabled:text-slate-600"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-r-lg text-slate-300 hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400 disabled:cursor-not-allowed disabled:text-slate-600"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
@@ -129,7 +129,7 @@ export default function Cart() {
                     type="button"
                     aria-label={`Remove ${item.make} ${item.model} from cart`}
                     onClick={() => dispatch(removeFromCart(item.id))}
-                    className="rounded-lg p-2 text-red-200 hover:bg-red-950/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-red-200 hover:bg-red-950/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -149,7 +149,7 @@ export default function Cart() {
                   min={today}
                   value={startDate}
                   onChange={(event) => handleStartDate(event.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-white focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/30"
+                  className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-base text-white focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/30 sm:text-sm"
                 />
               </label>
               <label className="block text-sm font-medium text-slate-300">
@@ -160,7 +160,7 @@ export default function Cart() {
                   min={startDate || today}
                   value={endDate}
                   onChange={(event) => setEndDate(event.target.value)}
-                  className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-white focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/30"
+                  className="mt-1.5 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2.5 text-base text-white focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-400/30 sm:text-sm"
                 />
               </label>
             </div>

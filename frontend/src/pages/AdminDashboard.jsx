@@ -204,8 +204,8 @@ export default function AdminDashboard() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex items-center gap-3 border-b border-slate-800 pb-6">
         <ShieldCheck className="h-8 w-8 text-blue-400" />
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white">Fleet administration</h1>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Fleet administration</h1>
           <p className="mt-1 text-sm text-slate-400">Manage vehicle stock, review customer bookings, and view registered accounts.</p>
         </div>
       </div>
@@ -276,17 +276,17 @@ export default function AdminDashboard() {
               </div>
               <div className="flex flex-wrap gap-2">
                 {booking.status === 'pending' && (
-                  <button type="button" onClick={() => handleStatusUpdate(booking.id, 'approved')} className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-300">
+                  <button type="button" onClick={() => handleStatusUpdate(booking.id, 'approved')} className="min-h-11 rounded-lg bg-emerald-700 px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-300">
                     Approve
                   </button>
                 )}
                 {(booking.status === 'pending' || booking.status === 'approved') && (
-                  <button type="button" onClick={() => handleStatusUpdate(booking.id, 'cancelled')} className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 hover:border-red-400/60 hover:text-red-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400">
+                  <button type="button" onClick={() => handleStatusUpdate(booking.id, 'cancelled')} className="min-h-11 rounded-lg border border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-300 hover:border-red-400/60 hover:text-red-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400">
                     Cancel
                   </button>
                 )}
                 {booking.status === 'approved' && (
-                  <button type="button" onClick={() => handleStatusUpdate(booking.id, 'completed')} className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 hover:border-blue-400/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400">
+                  <button type="button" onClick={() => handleStatusUpdate(booking.id, 'completed')} className="min-h-11 rounded-lg border border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-300 hover:border-blue-400/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400">
                     Mark completed
                   </button>
                 )}
@@ -363,7 +363,7 @@ export default function AdminDashboard() {
                   <div className="flex items-center gap-2">
                     <label
                       htmlFor="vehicle-image"
-                      className="cursor-pointer rounded-md border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-blue-400 hover:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-blue-400"
+                      className="inline-flex min-h-11 cursor-pointer items-center rounded-md border border-slate-700 px-3 text-xs font-semibold text-slate-200 hover:border-blue-400 hover:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-blue-400"
                     >
                       Browse files
                     </label>
@@ -377,7 +377,7 @@ export default function AdminDashboard() {
                 {imageError && <p role="alert" className="mt-1 text-xs text-red-300">{imageError}</p>}
               </div>
             </div>
-            <button type="submit" disabled={savingVehicle} className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-300 disabled:cursor-wait disabled:bg-slate-700">
+            <button type="submit" disabled={savingVehicle} className="min-h-11 w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-300 disabled:cursor-wait disabled:bg-slate-700">
               {savingVehicle ? 'Adding vehicle…' : 'Add to fleet'}
             </button>
           </form>
@@ -466,21 +466,21 @@ export default function AdminDashboard() {
                       />
                       <label
                         htmlFor={`vehicle-image-${vehicle.id}`}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 hover:border-blue-400/60 hover:text-white focus-within:outline focus-within:outline-2 focus-within:outline-blue-400"
+                        className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 hover:border-blue-400/60 hover:text-white focus-within:outline focus-within:outline-2 focus-within:outline-blue-400"
                       >
                         <ImagePlus className="h-4 w-4" aria-hidden="true" />
                         {uploadingImageId === vehicle.id ? 'Uploading…' : 'Photo'}
                       </label>
-                      <button type="button" onClick={() => handleVehicleSave(vehicle)} className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 hover:border-blue-400/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400">
+                      <button type="button" onClick={() => handleVehicleSave(vehicle)} className="min-h-11 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 hover:border-blue-400/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400">
                         Save
                       </button>
-                      <button type="button" aria-label={`Remove ${vehicle.make} ${vehicle.model}`} onClick={() => handleArchive(vehicle)} className="rounded-lg p-2 text-red-200 hover:bg-red-950/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400">
+                      <button type="button" aria-label={`Remove ${vehicle.make} ${vehicle.model}`} onClick={() => handleArchive(vehicle)} className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-red-200 hover:bg-red-950/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
                   )}
                   {!vehicle.is_active && (
-                    <button type="button" onClick={() => handleRestore(vehicle)} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400">
+                    <button type="button" onClick={() => handleRestore(vehicle)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400">
                       <RotateCcw className="h-4 w-4" /> Restore
                     </button>
                   )}
@@ -495,13 +495,13 @@ export default function AdminDashboard() {
       {activeTab === 'users' && (
         <section role="tabpanel" aria-label="Registered users" className="mt-5">
           <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
-            <div className="grid grid-cols-[1fr_1fr_auto] gap-3 border-b border-slate-800 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-400 sm:grid-cols-[1fr_1.3fr_1fr_auto]">
+            <div className="hidden grid-cols-[1fr_1fr_auto] gap-3 border-b border-slate-800 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-400 sm:grid sm:grid-cols-[1fr_1.3fr_1fr_auto]">
               <span>Name</span><span>Email</span><span className="hidden sm:block">License</span><span>Role</span>
             </div>
             {users.map((account) => (
-              <div key={account.id} className="grid grid-cols-[1fr_1fr_auto] items-center gap-3 border-b border-slate-800/70 px-4 py-3 text-sm last:border-0 sm:grid-cols-[1fr_1.3fr_1fr_auto]">
-                <span className="font-medium text-white">{account.name}</span>
-                <span className="break-all text-slate-300">{account.email}</span>
+              <div key={account.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-slate-800/70 px-4 py-3 text-sm last:border-0 sm:grid-cols-[1fr_1.3fr_1fr_auto] sm:gap-3">
+                <span className="min-w-0 font-medium text-white">{account.name}</span>
+                <span className="col-span-2 break-all text-xs text-slate-300 sm:col-span-1 sm:text-sm">{account.email}</span>
                 <span className="hidden text-slate-400 sm:block">{account.license_number || '—'}</span>
                 <span className="capitalize text-slate-300">{account.role}</span>
               </div>

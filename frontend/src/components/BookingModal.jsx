@@ -30,16 +30,16 @@ export default function BookingModal({ vehicle, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 overflow-y-auto">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl my-8">
-        <div className="flex items-center justify-between p-6 border-b border-slate-800">
-          <div>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-950/80 p-3 backdrop-blur-md sm:items-center sm:p-4">
+      <div className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl sm:max-h-[calc(100dvh-2rem)]">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-800 p-4 sm:p-6">
+          <div className="min-w-0">
             <h3 className="text-xl font-bold text-white">Book {vehicle.make} {vehicle.model}</h3>
             <p className="text-xs text-indigo-400 font-medium">Plate: {vehicle.plate_number} • {vehicle.year}</p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white transition"><X className="w-6 h-6" /></button>
+          <button type="button" aria-label="Close booking dialog" onClick={onClose} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"><X className="h-5 w-5" /></button>
         </div>
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5 p-4 sm:p-6">
           <div className="flex items-center gap-4 bg-slate-950 p-3.5 rounded-xl border border-slate-800">
             {vehicleImageSrc(vehicle) ? (
               <img src={vehicleImageSrc(vehicle)} alt={vehicle.model} className="w-24 h-16 object-cover rounded-lg" />
@@ -54,7 +54,7 @@ export default function BookingModal({ vehicle, onClose }) {
             </div>
           </div>
           
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-1">Start Date</label>
               <input type="date" required value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-indigo-500 text-sm" />

@@ -1,11 +1,23 @@
 ﻿@import "tailwindcss";
 
 @layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
   body {
     @apply bg-slate-950 text-slate-100 antialiased selection:bg-indigo-700 selection:text-white;
+    min-width: 320px;
   }
 
   input[type="date"] {
     color-scheme: dark;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
   }
 }

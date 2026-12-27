@@ -60,7 +60,7 @@ export default function Dashboard() {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-col justify-between gap-4 border-b border-slate-800 pb-6 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white">My bookings</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">My bookings</h1>
           <p className="mt-2 text-sm text-slate-400">Bookings for {user.name} · {user.email}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -68,13 +68,13 @@ export default function Dashboard() {
             type="button"
             onClick={handleClearHistory}
             title="Removes cancelled and completed bookings from your view only."
-            className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
+            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg border border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
           >
             <Archive className="h-4 w-4" aria-hidden="true" />
             Clear closed history
             {closedBookingCount > 0 && <span className="text-slate-400">({closedBookingCount})</span>}
           </button>
-          <Link to="/fleet" className="w-fit rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">
+          <Link to="/fleet" className="inline-flex min-h-11 w-fit items-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">
             Find a vehicle
           </Link>
         </div>
@@ -104,8 +104,8 @@ export default function Dashboard() {
                     {booking.status}
                   </span>
                 </div>
-                <p className="mt-2 flex items-center gap-2 text-sm text-slate-400">
-                  <CalendarDays className="h-4 w-4" />
+                <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400">
+                  <CalendarDays className="h-4 w-4 shrink-0" />
                   {dateLabel(booking.start_date)} – {dateLabel(booking.end_date)}
                   <span>·</span>
                   {booking.quantity} {booking.quantity === 1 ? 'vehicle' : 'vehicles'}
@@ -119,7 +119,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => handleCancel(booking)}
-                  className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-red-400/60 hover:text-red-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
+                  className="min-h-11 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-red-400/60 hover:text-red-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400"
                 >
                   Cancel request
                 </button>
