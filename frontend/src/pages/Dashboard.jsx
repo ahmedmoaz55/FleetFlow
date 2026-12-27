@@ -64,16 +64,16 @@ export default function Dashboard() {
           <p className="mt-2 text-sm text-slate-400">Bookings for {user.name} · {user.email}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {closedBookingCount > 0 && (
-            <button
-              type="button"
-              onClick={handleClearHistory}
-              className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
-            >
-              <Archive className="h-4 w-4" aria-hidden="true" />
-              Clear closed history
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handleClearHistory}
+            title="Removes cancelled and completed bookings from your view only."
+            className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-400"
+          >
+            <Archive className="h-4 w-4" aria-hidden="true" />
+            Clear closed history
+            {closedBookingCount > 0 && <span className="text-slate-400">({closedBookingCount})</span>}
+          </button>
           <Link to="/fleet" className="w-fit rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500">
             Find a vehicle
           </Link>
